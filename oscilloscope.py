@@ -5,7 +5,17 @@ def oscilloscope(signal, fs):
 
     # Window parameters
     N = len(signal) 
-    window_duration = 0.01 # Window duration [s]
+
+    # Horizontal settings
+    time_per_div = 0.001 # Time per division [s/div]
+    horizontal_divs = 10 # Number of horizontal divisions
+
+    # Vertical settings
+    amplitude_per_div = 0.05 # Amplitude per division
+    vertical_divs = 8 # Number of vertical divisions
+
+    amplitude_limit = amplitude_per_div * vertical_divs / 2 # Amplitude limit
+    window_duration = time_per_div * horizontal_divs # Window duration [s]
     window_size = int(fs * window_duration) # Window size [samples]
     num_windows = N // window_size
 
@@ -14,13 +24,35 @@ def oscilloscope(signal, fs):
 
     # Initialize plot
     fig, ax = plt.subplots()
-    line, = ax.plot(t, signal[:window_size])
+    fig.patch.set_facecolor('#101010') # Dark background
+    ax.set_facecolor('#0A0A0A') # Dark background
+    line, = ax.plot(t, signal[:window_size],
+                    color='#00FF66', linewidth=1.5) # Bright green line
 
-    ax.set_xlabel('Time [s]')
-    ax.set_ylabel('Amplitude')
-    ax.set_title('Oscilloscope')
+    # Plot settings
+    ax.set_xlabel('Time [s]', color='white') # White label
+    ax.set_ylabel('Amplitude', color='white') # White label
+    ax.set_title('Oscilloscope', color='white') # White title
+    ax.tick_params(colors='white') # White ticks
+
+    # Axis limits
     ax.set_xlim(0, window_duration)
-    ax.grid()
+    ax.set_ylim(-amplitude_limit, amplitude_limit)
+
+    # Grid divisions
+    ax.set_xticks(np.linspace(0, window_duration, horizontal_divs + 1))
+    ax.set_yticks(np.linspace(-amplitude_limit, amplitude_limit, vertical_divs + 1))
+
+    # Grid styling
+    ax.grid(True, color='#404040', linewidth=0.6) # Dark gray grid lines
+
+    # Border styling
+    for spine in ax.spines.values():
+        spine.set_color('#808080') # Gray border
+
+    # Center reference lines
+    ax.axhline(0, color='#707070', linewidth=1)
+    ax.axvline(window_duration / 2, color='#707070', linewidth=1)
 
     # Update plot
     for i in range(num_windows):
