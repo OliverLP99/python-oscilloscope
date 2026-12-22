@@ -14,10 +14,27 @@ def oscilloscope(signal, fs):
     amplitude_per_div = 0.05 # Amplitude per division
     vertical_divs = 8 # Number of vertical divisions
 
+    # Trigger settings
+    trigger_level = 0
+    trigger_edge = 'rising' # 'rising' or 'falling'
+
+    # Find trigger points
+    trigger_points = []
+
+    for i in range(N-1):
+
+        if trigger_edge == 'rising':
+            if signal[i] < trigger_level and signal[i + 1] >= trigger_level:
+                trigger_points.append(i + 1)
+
+        elif trigger_edge == 'falling':
+            if signal[i] > trigger_level and signal[i + 1] <= trigger_level:
+                trigger_points.append(i + 1)
+
+        
     amplitude_limit = amplitude_per_div * vertical_divs / 2 # Amplitude limit
     window_duration = time_per_div * horizontal_divs # Window duration [s]
     window_size = int(fs * window_duration) # Window size [samples]
-    num_windows = N // window_size
 
     # Time vector
     t = np.arange(window_size) / fs
@@ -55,13 +72,27 @@ def oscilloscope(signal, fs):
     ax.axvline(window_duration / 2, color='#707070', linewidth=1)
 
     # Update plot
-    for i in range(num_windows):
-        start = i * window_size
-        stop = (i + 1) * window_size
+    next_start = 0
+
+    for trigger in trigger_points:
+
+        # Skip overlapping windows
+        if trigger < next_start:
+            continue
+
+        start = trigger
+        stop = start + window_size
+
+        # Stop if insufficient samples remain
+        if stop > N:
+            break
+
         window = signal[start:stop]
 
         line.set_ydata(window)
         plt.pause(window_duration)
+
+        next_start = stop
 
     plt.show()
 
