@@ -3,18 +3,34 @@ import matplotlib.pyplot as plt
 
 def oscilloscope(signal, fs):
 
+    # Window parameters
+    N = len(signal) 
+    window_duration = 0.01 # Window duration [s]
+    window_size = int(fs * window_duration) # Window size [samples]
+    num_windows = N // window_size
 
     # Time vector
-    N = len(signal)
-    t = np.arange(N) / fs
+    t = np.arange(window_size) / fs
 
-    # Plot the signal
-    plt.plot(t, signal)
-    plt.xlabel('Time [s]')
-    plt.ylabel('Amplitude')
-    plt.title('Oscilloscope View')
-    plt.xlim(0, 0.01)
-    plt.grid()
+    # Initialize plot
+    fig, ax = plt.subplots()
+    line, = ax.plot(t, signal[:window_size])
+
+    ax.set_xlabel('Time [s]')
+    ax.set_ylabel('Amplitude')
+    ax.set_title('Oscilloscope')
+    ax.set_xlim(0, window_duration)
+    ax.grid()
+
+    # Update plot
+    for i in range(num_windows):
+        start = i * window_size
+        stop = (i + 1) * window_size
+        window = signal[start:stop]
+
+        line.set_ydata(window)
+        plt.pause(window_duration)
+
     plt.show()
 
 # Test oscilloscope
