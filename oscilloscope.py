@@ -23,20 +23,41 @@ def oscilloscope(signal, fs, signal2=None, mode='time', play_audio=False):
     # Trigger settings
     trigger_level = 0
     trigger_edge = 'rising' # 'rising' or 'falling'
+    trigger_channel = 1 # 1 or 2
+    trigger_mode = 'auto' # 'auto' or 'normal'
+    trigger_timeout = 0.05 # Timeout  [s]
 
     # Find trigger points
     if mode == 'time':
+
+        # Select trigger channel
+        if trigger_channel == 1:
+            trigger_signal = signal
+
+        elif trigger_channel == 2 and signal2 is not None:
+            trigger_signal = signal2
+
+        else:
+            raise ValueError("Invalid trigger channel.")
+
+        # Validate trigger mode
+        if trigger_mode not in ('auto', 'normal'):
+            raise ValueError("Invalid trigger mode.")
+
+        # Detect trigger points
         trigger_points = []
 
         for i in range(N-1):
 
             if trigger_edge == 'rising':
-                if signal[i] < trigger_level and signal[i + 1] >= trigger_level:
+                if trigger_signal[i] < trigger_level and trigger_signal[i + 1] >= trigger_level:
                     trigger_points.append(i + 1)
 
             elif trigger_edge == 'falling':
-                if signal[i] > trigger_level and signal[i + 1] <= trigger_level:
+                if trigger_signal[i] > trigger_level and trigger_signal[i + 1] <= trigger_level:
                     trigger_points.append(i + 1)
+
+        trigger_points = np.array(trigger_points, dtype=int)
 
         
     amplitude_limit = amplitude_per_div * vertical_divs / 2 # Amplitude limit
@@ -147,17 +168,38 @@ def oscilloscope(signal, fs, signal2=None, mode='time', play_audio=False):
         # Time mode
         if mode == 'time':
 
+            # Wait for a complete window
+            if current_sample < window_size:
+                plt.pause(0.001)
+                continue
+
             # Find latest trigger with a complete window
             idx = np.searchsorted(trigger_points,
                                   current_sample - window_size,
                                   side='right') -1
 
-            if idx < 0:
-                plt.pause(0.001)
-                continue
+            # Latest possible window start
+            latest_start = current_sample - window_size
 
-            start = trigger_points[idx]
-            stop =  start + window_size
+            # Normal trigger mode
+            if trigger_mode == "normal":
+
+                if idx < 0:
+                    plt.pause(0.001)
+                    continue
+
+                start = trigger_points[idx]
+
+            # Auto trigger mode
+            elif trigger_mode == 'auto':
+
+                if idx >= 0 and latest_start - trigger_points[idx] <= trigger_timeout * fs:
+                    start = trigger_points[idx]
+
+                else:
+                    start = latest_start
+
+            stop = start + window_size
 
             # Update channel 1
             window1 = signal[start:stop]
