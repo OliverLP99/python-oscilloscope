@@ -1,8 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import time
+import sounddevice as sd
 
-def oscilloscope(signal, fs, signal2=None, mode='time'):
+def oscilloscope(signal, fs, signal2=None, mode='time', play_audio=False):
 
     # Validate input
     if mode == 'xy' and signal2 is None:
@@ -24,17 +25,18 @@ def oscilloscope(signal, fs, signal2=None, mode='time'):
     trigger_edge = 'rising' # 'rising' or 'falling'
 
     # Find trigger points
-    trigger_points = []
+    if mode == 'time':
+        trigger_points = []
 
-    for i in range(N-1):
+        for i in range(N-1):
 
-        if trigger_edge == 'rising':
-            if signal[i] < trigger_level and signal[i + 1] >= trigger_level:
-                trigger_points.append(i + 1)
+            if trigger_edge == 'rising':
+                if signal[i] < trigger_level and signal[i + 1] >= trigger_level:
+                    trigger_points.append(i + 1)
 
-        elif trigger_edge == 'falling':
-            if signal[i] > trigger_level and signal[i + 1] <= trigger_level:
-                trigger_points.append(i + 1)
+            elif trigger_edge == 'falling':
+                if signal[i] > trigger_level and signal[i + 1] <= trigger_level:
+                    trigger_points.append(i + 1)
 
         
     amplitude_limit = amplitude_per_div * vertical_divs / 2 # Amplitude limit
@@ -120,6 +122,17 @@ def oscilloscope(signal, fs, signal2=None, mode='time'):
     elif mode == 'xy':
         ax.axvline(0, color='#707070', linewidth=1) # Vertical center line
 
+    # Prepare audio signal
+    if play_audio:
+        if signal2 is not None:
+            audio = np.column_stack((signal, signal2))
+        else:
+            audio = signal
+
+    # Start audio playback
+    if play_audio:
+        sd.play(audio, fs)
+
     # Real-Time visualization
     start_time = time.perf_counter()
 
@@ -168,6 +181,9 @@ def oscilloscope(signal, fs, signal2=None, mode='time'):
 
         plt.pause(0.001)
 
+    # Wait for audio playback to finish
+    if play_audio:
+        sd.wait()
     #plt.show()
 
 # Test oscilloscope
@@ -196,11 +212,5 @@ if __name__ == "__main__":
     x = sine_wave(t, f1, A1, phi1)
     y = sine_wave(t, f2, A2, phi2)
 
-    # Measure visualization time
-    start_time = time.perf_counter()
-
     # Send signal to oscilloscope
-    oscilloscope(x, fs, y, mode='xy')
-
-    end_time = time.perf_counter()
-    print("Elapsed time:", end_time - start_time, "seconds")
+    oscilloscope(x, fs, y, mode='xy', play_audio=True)
