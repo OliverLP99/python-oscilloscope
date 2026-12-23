@@ -1,8 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def oscilloscope(signal, fs, signal2=None):
+def oscilloscope(signal, fs, signal2=None, mode='xy'):
 
+    # Validate input
+    if mode == 'xy' and signal2 is None:
+        raise ValueError("XY mode requires two signals.")
+    
     # Window parameters
     N = len(signal) 
 
@@ -44,34 +48,60 @@ def oscilloscope(signal, fs, signal2=None):
     fig.patch.set_facecolor('#101010') # Dark background
     ax.set_facecolor('#0A0A0A') # Dark background
 
-    # Channel 1
-    line1, = ax.plot(t, signal[:window_size],
-                     color='#00FF66', linewidth=1.5,
-                     label='CH1')
+    # Initialize channels
+    if mode == 'time':
 
-    # Channel 2
-    if signal2 is not None:
-        line2, = ax.plot(t, signal2[:window_size],
-                         color='#FFDD00', linewidth=1.5,
-                         label='CH2')
+        # Channel 1
+        line1, = ax.plot(t, signal[:window_size],
+                        color='#00FF66', linewidth=1.5,
+                        label='CH1')
 
+        # Channel 2
+        if signal2 is not None:
+            line2, = ax.plot(t, signal2[:window_size],
+                            color='#FFDD00', linewidth=1.5,
+                            label='CH2')
+    elif mode =='xy':
+
+        # XY plot
+        line_xy, = ax.plot(signal[:window_size],
+                           signal2[:window_size],
+                           color='#00FF66', linewidth=1.5,)
+    
     # Plot settings
-    ax.set_xlabel('Time [s]', color='white') # White label
-    ax.set_ylabel('Amplitude', color='white') # White label
-    ax.set_title('Oscilloscope', color='white') # White title
-    ax.legend(loc='upper right',
-              facecolor='#101010',
-              edgecolor='#808080',
-              labelcolor='white')
-    ax.tick_params(colors='white') # White ticks
+    ax.tick_params(colors='white')
 
-    # Axis limits
-    ax.set_xlim(0, window_duration)
-    ax.set_ylim(-amplitude_limit, amplitude_limit)
+    if mode == 'time':
+        ax.set_title('Oscilloscope', color='white')
+        ax.set_xlabel('Time [s]', color='white')
+        ax.set_ylabel('Amplitude', color='white')
 
-    # Grid divisions
-    ax.set_xticks(np.linspace(0, window_duration, horizontal_divs + 1))
-    ax.set_yticks(np.linspace(-amplitude_limit, amplitude_limit, vertical_divs + 1))
+        ax.legend(loc='upper right',
+                  facecolor='#101010',
+                  edgecolor='#808080',
+                  labelcolor='white')
+
+        # Axis limits
+        ax.set_xlim(0, window_duration)
+        ax.set_ylim(-amplitude_limit, amplitude_limit)
+
+        # Grid divisions
+        ax.set_xticks(np.linspace(0, window_duration, horizontal_divs + 1))
+        ax.set_yticks(np.linspace(-amplitude_limit, amplitude_limit, vertical_divs + 1))
+
+    elif mode == 'xy':
+        ax.set_title('Oscilloscope - XY Mode', color='white')
+        ax.set_xlabel('CH1 - X', color='white')
+        ax.set_ylabel('CH2 - Y', color='white')
+
+        # Axis limits
+        ax.set_xlim(-amplitude_limit, amplitude_limit)
+        ax.set_ylim(-amplitude_limit, amplitude_limit)
+        ax.set_aspect('equal')
+
+        # Grid divisions
+        ax.set_xticks(np.linspace(-amplitude_limit, amplitude_limit, vertical_divs + 1))
+        ax.set_yticks(np.linspace(-amplitude_limit, amplitude_limit, vertical_divs + 1))
 
     # Grid styling
     ax.grid(True, color='#404040', linewidth=0.6) # Dark gray grid lines
@@ -81,8 +111,13 @@ def oscilloscope(signal, fs, signal2=None):
         spine.set_color('#808080') # Gray border
 
     # Center reference lines
-    ax.axhline(0, color='#707070', linewidth=1)
-    ax.axvline(window_duration / 2, color='#707070', linewidth=1)
+    ax.axhline(0, color='#707070', linewidth=1) # Horizontal center line
+    
+    if mode == 'time':
+        ax.axvline(window_duration / 2, color='#707070', linewidth=1) # Vertical center line
+
+    elif mode == 'xy':
+        ax.axvline(0, color='#707070', linewidth=1) # Vertical center line
 
     # Update plot
     next_start = 0
@@ -100,14 +135,19 @@ def oscilloscope(signal, fs, signal2=None):
         if stop > N:
             break
 
-        # Update channel 1
-        window1 = signal[start:stop]
-        line1.set_ydata(window1)
+        # Update channels
+        if mode == 'time':
+            window1 = signal[start:stop]
+            line1.set_ydata(window1)
 
-        # Update channel 2
-        if signal2 is not None:
+            if signal2 is not None:
+                window2 = signal2[start:stop]
+                line2.set_ydata(window2)
+
+        elif mode == 'xy':
+            window1 = signal[start:stop]
             window2 = signal2[start:stop]
-            line2.set_ydata(window2)
+            line_xy.set_data(window1, window2)
 
         plt.pause(window_duration) # Pause for window duration
 
@@ -130,9 +170,9 @@ if __name__ == "__main__":
     phi1 = 0 # Phase [radians]
 
     # Channel 2 (Y)
-    f2 = 440 # Frequency [Hz]
+    f2 = 441 # Frequency [Hz]
     A2 = 0.1 # Amplitude
-    phi2 = np.pi / 2 # Phase [radians]
+    phi2 = 0 # Phase [radians]
 
     # Time vector
     t = np.arange(0, duration, 1/fs)
