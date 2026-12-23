@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def oscilloscope(signal, fs):
+def oscilloscope(signal, fs, signal2=None):
 
     # Window parameters
     N = len(signal) 
@@ -43,13 +43,26 @@ def oscilloscope(signal, fs):
     fig, ax = plt.subplots()
     fig.patch.set_facecolor('#101010') # Dark background
     ax.set_facecolor('#0A0A0A') # Dark background
-    line, = ax.plot(t, signal[:window_size],
-                    color='#00FF66', linewidth=1.5) # Bright green line
+
+    # Channel 1
+    line1, = ax.plot(t, signal[:window_size],
+                     color='#00FF66', linewidth=1.5,
+                     label='CH1')
+
+    # Channel 2
+    if signal2 is not None:
+        line2, = ax.plot(t, signal2[:window_size],
+                         color='#FFDD00', linewidth=1.5,
+                         label='CH2')
 
     # Plot settings
     ax.set_xlabel('Time [s]', color='white') # White label
     ax.set_ylabel('Amplitude', color='white') # White label
     ax.set_title('Oscilloscope', color='white') # White title
+    ax.legend(loc='upper right',
+              facecolor='#101010',
+              edgecolor='#808080',
+              labelcolor='white')
     ax.tick_params(colors='white') # White ticks
 
     # Axis limits
@@ -87,10 +100,16 @@ def oscilloscope(signal, fs):
         if stop > N:
             break
 
-        window = signal[start:stop]
+        # Update channel 1
+        window1 = signal[start:stop]
+        line1.set_ydata(window1)
 
-        line.set_ydata(window)
-        plt.pause(window_duration)
+        # Update channel 2
+        if signal2 is not None:
+            window2 = signal2[start:stop]
+            line2.set_ydata(window2)
+
+        plt.pause(window_duration) # Pause for window duration
 
         next_start = stop
 
@@ -104,15 +123,23 @@ if __name__ == "__main__":
     # Signal parameters
     fs = 48000 # Sampling frequency [Hz]
     duration = 2 # Duration [s]
-    f = 440 # Frequency [Hz]
-    A = 0.1 # Amplitude
-    phi = 0 # Phase [radians]
+    
+    # Channel 1 (X)
+    f1 = 440 # Frequency [Hz]
+    A1 = 0.1 # Amplitude
+    phi1 = 0 # Phase [radians]
+
+    # Channel 2 (Y)
+    f2 = 440 # Frequency [Hz]
+    A2 = 0.1 # Amplitude
+    phi2 = np.pi / 2 # Phase [radians]
 
     # Time vector
     t = np.arange(0, duration, 1/fs)
 
     # Generate signal
-    x = sine_wave(t, f, A, phi)
+    x = sine_wave(t, f1, A1, phi1)
+    y = sine_wave(t, f2, A2, phi2)
 
     # Send signal to oscilloscope
-    oscilloscope(x, fs)
+    oscilloscope(x, fs, y)
