@@ -1,7 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import time
 
-def oscilloscope(signal, fs, signal2=None, mode='xy'):
+def oscilloscope(signal, fs, signal2=None, mode='time'):
 
     # Validate input
     if mode == 'xy' and signal2 is None:
@@ -119,41 +120,55 @@ def oscilloscope(signal, fs, signal2=None, mode='xy'):
     elif mode == 'xy':
         ax.axvline(0, color='#707070', linewidth=1) # Vertical center line
 
-    # Update plot
-    next_start = 0
+    # Real-Time visualization
+    start_time = time.perf_counter()
 
-    for trigger in trigger_points:
+    while True:
+        elapsed_time  = time.perf_counter() - start_time
+        current_sample = int(elapsed_time * fs)
 
-        # Skip overlapping windows
-        if trigger < next_start:
-            continue
-
-        start = trigger
-        stop = start + window_size
-
-        # Stop if insufficient samples remain
-        if stop > N:
+        # Stop when signal ends or windows closes
+        if current_sample >= N or not plt.fignum_exists(fig.number):
             break
 
-        # Update channels
+        # Time mode
         if mode == 'time':
+
+            # Find latest trigger with a complete window
+            idx = np.searchsorted(trigger_points,
+                                  current_sample - window_size,
+                                  side='right') -1
+
+            if idx < 0:
+                plt.pause(0.001)
+                continue
+
+            start = trigger_points[idx]
+            stop =  start + window_size
+
+            # Update channel 1
             window1 = signal[start:stop]
             line1.set_ydata(window1)
 
+            # Update channel 2
             if signal2 is not None:
                 window2 = signal2[start:stop]
                 line2.set_ydata(window2)
 
+        # XY mode
         elif mode == 'xy':
+
+            stop = current_sample
+            start = max(0, stop - window_size)
+
             window1 = signal[start:stop]
             window2 = signal2[start:stop]
+
             line_xy.set_data(window1, window2)
 
-        plt.pause(window_duration) # Pause for window duration
+        plt.pause(0.001)
 
-        next_start = stop
-
-    plt.show()
+    #plt.show()
 
 # Test oscilloscope
 if __name__ == "__main__":
@@ -181,5 +196,11 @@ if __name__ == "__main__":
     x = sine_wave(t, f1, A1, phi1)
     y = sine_wave(t, f2, A2, phi2)
 
+    # Measure visualization time
+    start_time = time.perf_counter()
+
     # Send signal to oscilloscope
-    oscilloscope(x, fs, y)
+    oscilloscope(x, fs, y, mode='xy')
+
+    end_time = time.perf_counter()
+    print("Elapsed time:", end_time - start_time, "seconds")
