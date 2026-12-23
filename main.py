@@ -1,13 +1,13 @@
 import numpy as np
 from signal_generator import sine_wave
 from oscilloscope import oscilloscope
-
+from audio_loader import load_audio
 
 def main():
 
     # General settings
-    source = 'generator' # 'generator' or 'file'
-    mode = 'xy'
+    source = 'file' # 'generator' or 'file'
+    mode = 'time'
     play_audio = True
 
     if source == 'generator':
@@ -36,7 +36,8 @@ def main():
     elif source == 'file':
 
         # Load audio file
-        x, y, fs = load_audio("music.wav")
+        filepath = "audio/M1F1-int12WE-AFsp.wav"
+        x, y, fs = load_audio(filepath)
 
     else:
         raise ValueError("Invalid source. Choose 'generator' or 'file'.")
