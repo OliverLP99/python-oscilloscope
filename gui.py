@@ -15,6 +15,9 @@ class OscilloscopeGUI(QWidget):
         self.start_button = QPushButton("Start")
         self.stop_button = QPushButton("Stop")
 
+        # Set initial button states
+        self.stop_button.setEnabled(False)
+
         # Create a vertical and horizontal layout
         layout_vertical = QVBoxLayout()
         layout_horizontal = QHBoxLayout()
@@ -40,9 +43,17 @@ class OscilloscopeGUI(QWidget):
         # Start the oscilloscope
         print("Oscilloscope started")
 
+        self.start_button.setEnabled(False)
+        self.stop_button.setEnabled(True)
+
     def stop_oscilloscope(self):
         # Stop the oscilloscope
         print("Oscilloscope stopped")
+
+        self.start_button.setEnabled(True)
+        self.stop_button.setEnabled(False)
+
+        
 
 
 if __name__ == "__main__":
