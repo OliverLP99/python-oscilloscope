@@ -1,5 +1,5 @@
 import sys
-from PySide6.QtWidgets import QApplication, QWidget 
+from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QVBoxLayout, QHBoxLayout 
 
 
 class OscilloscopeGUI(QWidget):
@@ -10,6 +10,27 @@ class OscilloscopeGUI(QWidget):
         # Configure window properties
         self.setWindowTitle("Oscilloscope")
         self.resize(1000, 600)
+
+        # Create control buttons
+        self.start_button = QPushButton("Start")
+        self.stop_button = QPushButton("Stop")
+
+        # Create a vertical and horizontal layout
+        layout_vertical = QVBoxLayout()
+        layout_horizontal = QHBoxLayout()
+
+        # Add buttons to the layout
+        layout_horizontal.addWidget(self.start_button)
+        layout_horizontal.addWidget(self.stop_button)
+
+        # Add expandable space above the control buttons
+        layout_vertical.addStretch()
+
+        # Add horizontal layout to vertical layout
+        layout_vertical.addLayout(layout_horizontal)
+
+        # Apply the layout to the window
+        self.setLayout(layout_vertical)
 
 
 if __name__ == "__main__":
