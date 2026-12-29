@@ -1,4 +1,5 @@
 import sys
+import pyqtgraph as pg
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QVBoxLayout, QHBoxLayout 
 
 
@@ -10,6 +11,15 @@ class OscilloscopeGUI(QWidget):
         # Configure window properties
         self.setWindowTitle("Oscilloscope")
         self.resize(1000, 600)
+
+        # Create oscilloscope display
+        self.display = pg.PlotWidget()
+
+        # Configure oscilloscope display
+        self.display.setBackground("black")
+        self.display.showGrid(x=True, y=True)
+        self.display.setLabel("bottom", "Time", units="s")
+        self.display.setLabel("left", "Amplitude")
 
         # Create control buttons
         self.start_button = QPushButton("Start")
@@ -26,10 +36,8 @@ class OscilloscopeGUI(QWidget):
         layout_horizontal.addWidget(self.start_button)
         layout_horizontal.addWidget(self.stop_button)
 
-        # Add expandable space above the control buttons
-        layout_vertical.addStretch()
-
-        # Add horizontal layout to vertical layout
+        # Add oscilloscope display and control buttons to the vertical layout
+        layout_vertical.addWidget(self.display)
         layout_vertical.addLayout(layout_horizontal)
 
         # Apply the layout to the window
