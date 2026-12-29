@@ -32,6 +32,18 @@ class OscilloscopeGUI(QWidget):
         # Apply the layout to the window
         self.setLayout(layout_vertical)
 
+        # Connect the control buttons to their corresponding method
+        self.start_button.clicked.connect(self.start_oscilloscope)
+        self.stop_button.clicked.connect(self.stop_oscilloscope)
+
+    def start_oscilloscope(self):
+        # Start the oscilloscope
+        print("Oscilloscope started")
+
+    def stop_oscilloscope(self):
+        # Stop the oscilloscope
+        print("Oscilloscope stopped")
+
 
 if __name__ == "__main__":
     # Create the GUI application
