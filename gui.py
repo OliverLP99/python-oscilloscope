@@ -1,7 +1,8 @@
 import sys
 import pyqtgraph as pg
+import numpy as np
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QVBoxLayout, QHBoxLayout 
-
+from signal_generator import sine_wave
 
 class OscilloscopeGUI(QWidget):
 
@@ -47,12 +48,34 @@ class OscilloscopeGUI(QWidget):
         self.start_button.clicked.connect(self.start_oscilloscope)
         self.stop_button.clicked.connect(self.stop_oscilloscope)
 
+        # Create an ampty signal curve
+        self.curve = self.display.plot(pen="g")
+
     def start_oscilloscope(self):
         # Start the oscilloscope
         print("Oscilloscope started")
 
+        # Update control button states
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
+
+        # Signal parameters
+        fs = 48000          # Sampling freq. [Hz]
+        duration = 0.01     # Signal duration [s]
+        f = 440             # Signal freq. [Hz]
+        A = 0.1             # Amplitude
+        phi = 0             # Phase [rad]
+
+        # Create time vector
+        t = np.arange(0, duration, 1/fs)
+
+        # Generate sinusoidal signal
+        x = sine_wave(t, f, A, phi)
+
+        # Update the displayed signal
+        self.curve.setData(t, x)
+
+        
 
     def stop_oscilloscope(self):
         # Stop the oscilloscope
